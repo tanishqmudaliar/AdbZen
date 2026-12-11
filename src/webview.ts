@@ -72,8 +72,8 @@ export function getAdbZenHtml(): string {
   }
   .meta-label { opacity: 0.45; }
   .meta-value { opacity: 0.85; font-weight: 500; }
-  .meta-value.ok    { color: #4ec94e; }
-  .meta-value.warn  { color: #e5a220; }
+  .meta-value.ok    { color: var(--vscode-testing-iconPassed, #4ec94e); }
+  .meta-value.warn  { color: var(--vscode-editorWarning-foreground, #e5a220); }
   .meta-value.error { color: #f44747; }
   .meta-value.blue  { color: #6cb6ff; }
 
@@ -90,22 +90,26 @@ export function getAdbZenHtml(): string {
   .error-banner {
     background: rgba(244, 71, 71, 0.08);
     border: 1px solid rgba(244, 71, 71, 0.25);
-    color: #f47878;
+    color: var(--vscode-errorForeground, #f47878);
   }
   .warn-banner {
     background: rgba(229, 162, 32, 0.08);
     border: 1px solid rgba(229, 162, 32, 0.25);
-    color: #e5a220;
+    color: var(--vscode-editorWarning-foreground, #e5a220);
   }
 
   .section-label {
     font-size: 10px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    opacity: 0.35;
+    color: var(--vscode-descriptionForeground);
     margin-bottom: 7px;
   }
 
+  .server-details { margin-top: 10px; }
+  .server-details summary { cursor: pointer; color: var(--vscode-descriptionForeground); }
+  #actionsBlock { margin: 12px 0; }
+  #actionsBlock .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); gap: 6px; }
   .actions { display: flex; flex-direction: column; gap: 6px; }
   .btn {
     width: 100%;
@@ -125,13 +129,13 @@ export function getAdbZenHtml(): string {
   .btn-primary {
     background: #4ec94e22;
     border-color: #4ec94e55;
-    color: #4ec94e;
+    color: var(--vscode-testing-iconPassed, #4ec94e);
   }
   .btn-primary:hover:not(:disabled) { background: #4ec94e33; }
   .btn-danger {
     background: rgba(244,71,71,0.08);
     border-color: rgba(244,71,71,0.3);
-    color: #f47878;
+    color: var(--vscode-errorForeground, #f47878);
   }
   .btn-danger:hover:not(:disabled) { background: rgba(244,71,71,0.15); }
   .btn-neutral {
@@ -156,17 +160,17 @@ export function getAdbZenHtml(): string {
   }
   .status-tag.running {
     background: rgba(78, 201, 78, 0.14);
-    color: #4ec94e;
+    color: var(--vscode-testing-iconPassed, #4ec94e);
     border-color: rgba(78, 201, 78, 0.28);
   }
   .status-tag.stopped {
     background: rgba(244, 71, 71, 0.1);
-    color: #f47878;
+    color: var(--vscode-errorForeground, #f47878);
     border-color: rgba(244, 71, 71, 0.26);
   }
   .status-tag.pending {
     background: rgba(229, 162, 32, 0.14);
-    color: #e5a220;
+    color: var(--vscode-editorWarning-foreground, #e5a220);
     border-color: rgba(229, 162, 32, 0.28);
   }
 
@@ -219,7 +223,7 @@ export function getAdbZenHtml(): string {
   /* ── Unauth notice ── */
   .unauth-note {
     font-size: 10px;
-    color: #e5a220;
+    color: var(--vscode-editorWarning-foreground, #e5a220);
     opacity: 0.85;
     margin-top: 6px;
     line-height: 1.45;
@@ -236,10 +240,10 @@ export function getAdbZenHtml(): string {
     border: 1px solid transparent;
     white-space: nowrap;
   }
-  .pill.ok      { color: #4ec94e; background: rgba(78,201,78,0.12);   border-color: rgba(78,201,78,0.26); }
-  .pill.warn    { color: #e5a220; background: rgba(229,162,32,0.12);  border-color: rgba(229,162,32,0.26); }
-  .pill.error   { color: #f47878; background: rgba(244,71,71,0.12);   border-color: rgba(244,71,71,0.26); }
-  .pill.amber   { color: #e5a220; background: rgba(229,162,32,0.12);  border-color: rgba(229,162,32,0.26); }
+  .pill.ok      { color: var(--vscode-testing-iconPassed, #4ec94e); background: rgba(78,201,78,0.12);   border-color: rgba(78,201,78,0.26); }
+  .pill.warn    { color: var(--vscode-editorWarning-foreground, #e5a220); background: rgba(229,162,32,0.12);  border-color: rgba(229,162,32,0.26); }
+  .pill.error   { color: var(--vscode-errorForeground, #f47878); background: rgba(244,71,71,0.12);   border-color: rgba(244,71,71,0.26); }
+  .pill.amber   { color: var(--vscode-editorWarning-foreground, #e5a220); background: rgba(229,162,32,0.12);  border-color: rgba(229,162,32,0.26); }
   .pill.neutral { color: var(--vscode-foreground); background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); }
   .pill.blue    { color: #6cb6ff; background: rgba(108,182,255,0.10); border-color: rgba(108,182,255,0.24); }
 
@@ -297,7 +301,7 @@ export function getAdbZenHtml(): string {
   .terminal-line { margin-bottom: 4px; }
   .terminal-line.command { color: var(--vscode-foreground); }
   .terminal-line.output  { color: rgba(255,255,255,0.82); }
-  .terminal-line.error   { color: #f47878; }
+  .terminal-line.error   { color: var(--vscode-errorForeground, #f47878); }
 
   .skeleton {
     height: 12px;
@@ -327,7 +331,7 @@ export function getAdbZenHtml(): string {
     line-height: 1.5;
     background: rgba(229,162,32,0.08);
     border: 1px solid rgba(229,162,32,0.25);
-    color: #e5a220;
+    color: var(--vscode-editorWarning-foreground, #e5a220);
     margin-bottom: 10px;
   }
   .ni-path-banner code {
@@ -382,6 +386,10 @@ export function getAdbZenHtml(): string {
     font-size: 10px;
   }
   @keyframes shimmer { 0%,100% { opacity: 0.4; } 50% { opacity: 0.9; } }
+  :focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -446,8 +454,9 @@ export function getAdbZenHtml(): string {
         <span id="statusText"></span>
         <span id="statusTag" class="status-tag hidden"></span>
       </div>
-      <button class="refresh-btn" id="refreshBtn" title="Refresh status">↻</button>
+      <button class="refresh-btn" id="refreshBtn" aria-label="Refresh" title="Refresh status">↻</button>
     </div>
+    <details class="server-details"><summary>Server details</summary>
     <div class="meta">
       <div class="meta-row"><span class="meta-label">ADB version</span><span class="meta-value" id="metaVersion">—</span></div>
       <div class="meta-row"><span class="meta-label">Server</span><span class="meta-value" id="metaServer">—</span></div>
@@ -456,6 +465,16 @@ export function getAdbZenHtml(): string {
       <div class="meta-row"><span class="meta-label">Wireless devices</span><span class="meta-value" id="metaWireless">—</span></div>
       <div class="meta-row"><span class="meta-label">Emulators</span><span class="meta-value" id="metaEmulators">—</span></div>
       <div class="meta-row"><span class="meta-label">Unauthorized</span><span class="meta-value" id="metaUnauthorized">—</span></div>
+    </div>
+    </details>
+  </div>
+
+  <div id="actionsBlock">
+    <div class="section-label">Server control</div>
+    <div class="actions">
+      <button class="btn btn-primary"  id="btnStart"><span class="btn-icon">▶</span> Start server</button>
+      <button class="btn btn-neutral"  id="btnRestart"><span class="btn-icon">↻</span> Restart server</button>
+      <button class="btn btn-danger"   id="btnKill"><span class="btn-icon">■</span> Stop server</button>
     </div>
   </div>
 
@@ -467,15 +486,6 @@ export function getAdbZenHtml(): string {
       </div>
     </div>
     <div style="margin-top:10px" class="device-list" id="deviceList"></div>
-  </div>
-
-  <div id="actionsBlock">
-    <div class="section-label">Server control</div>
-    <div class="actions">
-      <button class="btn btn-primary"  id="btnStart"><span class="btn-icon">▶</span> Start server</button>
-      <button class="btn btn-neutral"  id="btnRestart"><span class="btn-icon">↻</span> Restart server</button>
-      <button class="btn btn-danger"   id="btnKill"><span class="btn-icon">■</span> Kill server</button>
-    </div>
   </div>
 
   <div class="terminal-panel">
@@ -602,8 +612,6 @@ export function getAdbZenHtml(): string {
   $('btnStart').addEventListener('click',   () => send('start',   false));
   $('btnKill').addEventListener('click',    () => send('kill',    false));
   $('btnRestart').addEventListener('click', () => send('restart', false));
-
-  setInterval(() => send('refresh', false), 3500);
 
   function getManualSteps(platform) {
     if (platform === 'darwin') {
@@ -752,10 +760,14 @@ export function getAdbZenHtml(): string {
       : 'No devices';
     renderDevices(devices);
 
+    $('btnStart').classList.toggle('hidden', s.serverRunning);
+    $('btnKill').classList.toggle('hidden', !s.serverRunning);
+    $('btnRestart').classList.toggle('hidden', !s.serverRunning);
     $('btnStart').disabled   = s.serverRunning   || Boolean(s.operation);
     $('btnKill').disabled    = !s.serverRunning  || Boolean(s.operation);
     $('btnRestart').disabled = !s.serverRunning  || Boolean(s.operation);
   });
+  vscode.postMessage({ command: 'ready' });
 </script>
 </body>
 </html>`;

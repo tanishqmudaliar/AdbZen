@@ -1,20 +1,15 @@
 import * as vscode from "vscode";
-import { getAdbDevices } from "./adb.js";
+import { type AdbDevice, getAdbDevices } from "./adb.js";
 
 // ─── Provider ────────────────────────────────────────────────────────────────
 
 export class ShellViewProvider implements vscode.WebviewViewProvider {
   private _view?: vscode.WebviewView;
-  private _pollTimer?: NodeJS.Timeout;
 
   async resolveWebviewView(webviewView: vscode.WebviewView) {
     this._view = webviewView;
     webviewView.webview.options = { enableScripts: true };
     webviewView.webview.html = getShellHtml();
-
-    // Send device list immediately, then poll every 3 s
-    await this._sendDevices();
-    this._pollTimer = setInterval(() => this._sendDevices(), 3000);
 
     webviewView.webview.onDidReceiveMessage(async (msg) => {
       switch (msg.command) {
@@ -25,14 +20,13 @@ export class ShellViewProvider implements vscode.WebviewViewProvider {
           this._openShell(msg.serial, msg.label);
           break;
         case "openCustomShell":
-          this._openCustomShell(msg.target);
+          this._openShell(msg.target);
           break;
       }
     });
 
     webviewView.onDidDispose(() => {
-      clearInterval(this._pollTimer);
-      this._pollTimer = undefined;
+      this._view = undefined;
     });
   }
 
@@ -42,31 +36,25 @@ export class ShellViewProvider implements vscode.WebviewViewProvider {
     if (!this._view) {
       return;
     }
-    const devices = await getAdbDevices();
-    this._view.webview.postMessage({ command: "devices", data: devices });
+    this.showDevices(await getAdbDevices());
   }
 
-  private _openShell(serial: string, label: string) {
-    const term = vscode.window.createTerminal({
-      name: `adb shell · ${label}`,
-    });
-    // Quote serial in case it contains spaces (e.g. mDNS TLS serials)
-    const s = serial.includes(" ") ? `"${serial}"` : serial;
-    term.sendText(`adb -s ${s} shell`);
-    term.show();
+  showDevices(devices: AdbDevice[]) {
+    if (this._view?.visible) {
+      void this._view.webview.postMessage({ command: "devices", data: devices });
+    }
   }
 
-  private _openCustomShell(target: string) {
-    if (!target.trim()) {
+  private _openShell(serial: string, label?: string) {
+    const target = serial.trim();
+    if (!target) {
       return;
     }
-    const t = target.trim();
-    const term = vscode.window.createTerminal({
-      name: `adb shell · ${t}`,
-    });
-    const s = t.includes(" ") ? `"${t}"` : t;
-    term.sendText(`adb -s ${s} shell`);
-    term.show();
+    vscode.window.createTerminal({
+      name: "adb shell · " + (label || target),
+      shellPath: "adb",
+      shellArgs: ["-s", target, "shell"],
+    }).show();
   }
 }
 
@@ -95,7 +83,7 @@ export function getShellHtml(): string {
     font-size: 10px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    opacity: 0.35;
+    color: var(--vscode-descriptionForeground);
     margin-bottom: 8px;
   }
 
@@ -180,10 +168,10 @@ export function getShellHtml(): string {
     border: 1px solid transparent;
     white-space: nowrap;
   }
-  .pill.ok      { color: #4ec94e; background: rgba(78,201,78,0.12);  border-color: rgba(78,201,78,0.26); }
-  .pill.warn    { color: #e5a220; background: rgba(229,162,32,0.12); border-color: rgba(229,162,32,0.26); }
-  .pill.error   { color: #f47878; background: rgba(244,71,71,0.12);  border-color: rgba(244,71,71,0.26); }
-  .pill.amber   { color: #e5a220; background: rgba(229,162,32,0.12); border-color: rgba(229,162,32,0.26); }
+  .pill.ok      { color: var(--vscode-testing-iconPassed, #4ec94e); background: rgba(78,201,78,0.12);  border-color: rgba(78,201,78,0.26); }
+  .pill.warn    { color: var(--vscode-editorWarning-foreground, #e5a220); background: rgba(229,162,32,0.12); border-color: rgba(229,162,32,0.26); }
+  .pill.error   { color: var(--vscode-errorForeground, #f47878); background: rgba(244,71,71,0.12);  border-color: rgba(244,71,71,0.26); }
+  .pill.amber   { color: var(--vscode-editorWarning-foreground, #e5a220); background: rgba(229,162,32,0.12); border-color: rgba(229,162,32,0.26); }
   .pill.neutral { color: var(--vscode-foreground); background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); }
   .pill.blue    { color: #6cb6ff; background: rgba(108,182,255,0.10); border-color: rgba(108,182,255,0.24); }
 
@@ -208,7 +196,7 @@ export function getShellHtml(): string {
     cursor: pointer;
     border: 1px solid rgba(78,201,78,0.32);
     background: rgba(78,201,78,0.08);
-    color: #4ec94e;
+    color: var(--vscode-testing-iconPassed, #4ec94e);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -227,7 +215,7 @@ export function getShellHtml(): string {
   /* ── Unauthorized notice ── */
   .unauth-note {
     font-size: 10px;
-    color: #e5a220;
+    color: var(--vscode-editorWarning-foreground, #e5a220);
     opacity: 0.85;
     margin-top: 6px;
     line-height: 1.45;
@@ -295,7 +283,7 @@ export function getShellHtml(): string {
     cursor: pointer;
     border: 1px solid rgba(78,201,78,0.32);
     background: rgba(78,201,78,0.10);
-    color: #4ec94e;
+    color: var(--vscode-testing-iconPassed, #4ec94e);
     display: flex;
     align-items: center;
     gap: 5px;
@@ -303,6 +291,10 @@ export function getShellHtml(): string {
     white-space: nowrap;
   }
   .go-btn:hover { background: rgba(78,201,78,0.2); }
+  :focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -310,7 +302,7 @@ export function getShellHtml(): string {
 <!-- ── Device list ── -->
 <div class="header-row">
   <div class="header-title">ADB Devices</div>
-  <button class="refresh-btn" id="refreshBtn" title="Refresh device list">↻</button>
+  <button class="refresh-btn" id="refreshBtn" aria-label="Refresh" title="Refresh device list">↻</button>
 </div>
 
 <div id="deviceList" class="device-list">
@@ -327,7 +319,7 @@ export function getShellHtml(): string {
     Open a shell for any serial, IP:port, or transport not listed above (e.g. a device on a remote adb server).
   </div>
   <div class="custom-row">
-    <input class="input" id="customTarget" type="text" placeholder="serial  /  192.168.x.x:port" autocomplete="off" spellcheck="false" />
+    <input class="input" aria-label="Device serial or IP address and port" id="customTarget" type="text" placeholder="serial  /  192.168.x.x:port" autocomplete="off" spellcheck="false" />
     <button class="go-btn" id="btnCustomShell">⌨ Shell</button>
   </div>
 </div>
@@ -428,10 +420,15 @@ export function getShellHtml(): string {
 
   // ── Message handler ──────────────────────────────────────────────────────
 
+  let lastDevices;
   window.addEventListener('message', ({ data }) => {
     if (data.command === 'devices') {
       $('refreshBtn').classList.remove('spinning');
-      renderDevices(data.data);
+      const snapshot = JSON.stringify(data.data);
+      if (snapshot !== lastDevices) {
+        renderDevices(data.data);
+        lastDevices = snapshot;
+      }
     }
   });
 
@@ -467,6 +464,7 @@ export function getShellHtml(): string {
   $('customTarget').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { $('btnCustomShell').click(); }
   });
+  vscode.postMessage({ command: 'refresh' });
 </script>
 </body>
 </html>`;

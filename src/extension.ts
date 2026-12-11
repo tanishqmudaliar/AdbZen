@@ -3,6 +3,7 @@ import * as os from "os";
 import * as path from "path";
 import * as vscode from "vscode";
 import {
+  type AdbStatus,
   getAdbStatus,
   getPlatformInfo,
   isAdbServerListening,
@@ -28,7 +29,9 @@ export function updateStatusBar(
   wirelessCount = 0,
   unauthorizedCount = 0,
 ) {
-  if (!statusBarItem || !statusDotItem) return;
+  if (!statusBarItem || !statusDotItem) {
+    return;
+  }
 
   // ── Dot (colored) ──────────────────────────────────────────────────────────
   const dotMap: Record<string, { icon: string; color: string }> = {
@@ -62,23 +65,35 @@ export function updateStatusBar(
   } else {
     // running — show usb / wireless / unauthorized separately
     const parts: string[] = [];
-    if (usbCount > 0) parts.push(`$(plug) ${usbCount}`);
-    if (wirelessCount > 0) parts.push(`$(broadcast) ${wirelessCount}`);
-    if (parts.length === 0) parts.push(`$(device-mobile) 0`);
-    if (unauthorizedCount > 0) parts.push(`$(warning) ${unauthorizedCount}`);
+    if (usbCount > 0) {
+      parts.push(`$(plug) ${usbCount}`);
+    }
+    if (wirelessCount > 0) {
+      parts.push(`$(broadcast) ${wirelessCount}`);
+    }
+    if (parts.length === 0) {
+      parts.push(`$(device-mobile) ${deviceCount}`);
+    }
+    if (unauthorizedCount > 0) {
+      parts.push(`$(warning) ${unauthorizedCount}`);
+    }
 
     infoText += "  " + parts.join("  ");
 
     tooltipLines.push(
       `ADB server **running** · ${deviceCount} device${deviceCount === 1 ? "" : "s"}`,
     );
-    if (usbCount > 0) tooltipLines.push(`$(plug)  USB: ${usbCount}`);
-    if (wirelessCount > 0)
+    if (usbCount > 0) {
+      tooltipLines.push(`$(plug)  USB: ${usbCount}`);
+    }
+    if (wirelessCount > 0) {
       tooltipLines.push(`$(broadcast)  Wireless: ${wirelessCount}`);
-    if (unauthorizedCount > 0)
+    }
+    if (unauthorizedCount > 0) {
       tooltipLines.push(
         `$(warning)  Unauthorized: ${unauthorizedCount} — tap **Allow** on your device`,
       );
+    }
 
     tooltipLines.push("Click to open AdbZen");
   }
@@ -92,10 +107,15 @@ export function updateStatusBar(
 // ─── Notifications ────────────────────────────────────────────────────────────
 
 export function notify(level: "info" | "warn" | "error", message: string) {
-  if (level === "info")
+  if (level === "info") {
     vscode.window.showInformationMessage(`AdbZen: ${message}`);
-  if (level === "warn") vscode.window.showWarningMessage(`AdbZen: ${message}`);
-  if (level === "error") vscode.window.showErrorMessage(`AdbZen: ${message}`);
+  }
+  if (level === "warn") {
+    vscode.window.showWarningMessage(`AdbZen: ${message}`);
+  }
+  if (level === "error") {
+    vscode.window.showErrorMessage(`AdbZen: ${message}`);
+  }
 }
 
 type NotifyAction = { label: string; action: () => void | Promise<void> };
@@ -213,6 +233,7 @@ export function activate(context: vscode.ExtensionContext) {
   updateStatusBar("stopped");
 
   const mainProvider = new AdbZenViewProvider();
+  const shellProvider = new ShellViewProvider();
 
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider("adbzen.mainView", mainProvider),
@@ -222,7 +243,7 @@ export function activate(context: vscode.ExtensionContext) {
     ),
     vscode.window.registerWebviewViewProvider(
       "adbzen.shellView",
-      new ShellViewProvider(),
+      shellProvider,
     ),
   );
 
@@ -236,18 +257,27 @@ export function activate(context: vscode.ExtensionContext) {
       status.installed,
     );
 
-    const deviceCount = status.devices.filter(
-      (d) => d.state === "device",
-    ).length;
-    const usbCount = status.devices.filter(
-      (d) => d.state === "device" && d.connectionType === "usb",
-    ).length;
-    const wirelessCount = status.devices.filter(
-      (d) => d.state === "device" && d.connectionType === "wireless",
-    ).length;
-    const unauthorizedCount = status.devices.filter(
-      (d) => d.state === "unauthorized",
-    ).length;
+    mainProvider.showStatus(status);
+    shellProvider.showDevices(status.devices);
+    let deviceCount = 0;
+    let usbCount = 0;
+    let wirelessCount = 0;
+    let unauthorizedCount = 0;
+    for (const device of status.devices) {
+      if (device.state === "unauthorized") {
+        unauthorizedCount++;
+      }
+      if (device.state !== "device") {
+        continue;
+      }
+      deviceCount++;
+      if (device.connectionType === "usb") {
+        usbCount++;
+      }
+      if (device.connectionType === "wireless") {
+        wirelessCount++;
+      }
+    }
     const state = status.serverRunning ? "running" : "stopped";
     updateStatusBar(
       state,
@@ -257,17 +287,30 @@ export function activate(context: vscode.ExtensionContext) {
       unauthorizedCount,
     );
 
-    const next = status.devices.map((d) => ({
-      serial: d.serial,
-      state: d.state,
-    }));
-    diffDevices(_prevDevices, next);
-    _prevDevices = next;
+    diffDevices(_prevDevices, status.devices);
+    _prevDevices = status.devices;
   };
 
-  void pollOnce();
-  const poller = setInterval(pollOnce, 3000);
-  context.subscriptions.push({ dispose: () => clearInterval(poller) });
+  let disposed = false;
+  let timer: NodeJS.Timeout | undefined;
+  const poll = async () => {
+    try {
+      await pollOnce();
+    } catch (error) {
+      console.error("AdbZen status refresh failed", error);
+    } finally {
+      if (!disposed) {
+        timer = setTimeout(poll, 3000);
+      }
+    }
+  };
+  void poll();
+  context.subscriptions.push({
+    dispose() {
+      disposed = true;
+      clearTimeout(timer);
+    },
+  });
 }
 
 // ─── Main view provider ───────────────────────────────────────────────────────
@@ -279,13 +322,16 @@ class AdbZenViewProvider implements vscode.WebviewViewProvider {
 
   async resolveWebviewView(webviewView: vscode.WebviewView) {
     this._view = webviewView;
+    webviewView.onDidDispose(() => { this._view = undefined; });
     webviewView.webview.options = { enableScripts: true };
     webviewView.webview.html = getAdbZenHtml();
-    await this._sendStatus();
-    this._sendLogHistory();
 
     webviewView.webview.onDidReceiveMessage(async (msg) => {
       switch (msg.command) {
+        case "ready":
+          this._sendLogHistory();
+          await this._sendStatus();
+          break;
         case "start":
           await this._startServer();
           break;
@@ -320,15 +366,26 @@ class AdbZenViewProvider implements vscode.WebviewViewProvider {
   }
 
   private async _sendStatus() {
-    if (!this._view) return;
-    const status = await getAdbStatus();
-    status.operation = this._operation;
-    this._view.webview.postMessage({ command: "status", data: status });
+    if (!this._view) {
+      return;
+    }
+    this.showStatus(await getAdbStatus());
+  }
+
+  showStatus(status: AdbStatus) {
+    if (this._view?.visible) {
+      void this._view.webview.postMessage({
+        command: "status",
+        data: { ...status, operation: this._operation },
+      });
+    }
   }
 
   private _log(kind: string, text: string) {
     this._logLines.push({ kind, text });
-    if (this._logLines.length > 200) this._logLines.shift();
+    if (this._logLines.length > 200) {
+      this._logLines.shift();
+    }
     this._view?.webview.postMessage({ command: "log", data: { kind, text } });
   }
 
@@ -345,7 +402,9 @@ class AdbZenViewProvider implements vscode.WebviewViewProvider {
   ): Promise<boolean> {
     const deadline = Date.now() + ms;
     while (Date.now() < deadline) {
-      if ((await isAdbServerListening()) === target) return true;
+      if ((await isAdbServerListening()) === target) {
+        return true;
+      }
       await new Promise<void>((r) => globalThis.setTimeout(r, 200));
     }
     return false;
@@ -354,10 +413,15 @@ class AdbZenViewProvider implements vscode.WebviewViewProvider {
   private async _exec(cmd: string) {
     this._log("command", `> ${cmd}`);
     const r = await run(cmd);
-    if (r.stdout) this._log("output", r.stdout);
-    if (r.stderr) this._log("error", r.stderr);
-    if (r.code && r.code !== 0)
+    if (r.stdout) {
+      this._log("output", r.stdout);
+    }
+    if (r.stderr) {
+      this._log("error", r.stderr);
+    }
+    if (r.code && r.code !== 0) {
       this._log("error", `Exited with code ${r.code}`);
+    }
     return r;
   }
 
@@ -372,7 +436,9 @@ class AdbZenViewProvider implements vscode.WebviewViewProvider {
         await this._exec("adb start-server");
         progress.report({ message: "Waiting for server…" });
         const started = await this._waitForServerState(true);
-        if (started) markAdbServerStarting();
+        if (started) {
+          markAdbServerStarting();
+        }
         this._log(
           started ? "output" : "error",
           started ? "ADB server is running" : "Server did not start in time",
@@ -461,7 +527,9 @@ class AdbZenViewProvider implements vscode.WebviewViewProvider {
           await this._exec("adb start-server");
           const started = await this._waitForServerState(true);
           progress.report({ increment: 50 });
-          if (started) markAdbServerStarting();
+          if (started) {
+            markAdbServerStarting();
+          }
           this._log(
             started ? "output" : "error",
             started
@@ -493,7 +561,9 @@ class AdbZenViewProvider implements vscode.WebviewViewProvider {
 
   private _installAdb(packageManager: string) {
     const cmd = getInstallCommand(packageManager);
-    if (!cmd) return;
+    if (!cmd) {
+      return;
+    }
     const term = vscode.window.createTerminal({ name: "Install ADB" });
     term.sendText(cmd);
     term.show();

@@ -118,14 +118,17 @@ function parseKeyValues(tokens: string[]): Record<string, string | null> {
 }
 
 function detectConnectionType(serial: string): AdbConnectionType {
-  if (serial.startsWith("emulator-")) return "emulator";
+  if (serial.startsWith("emulator-")) {
+    return "emulator";
+  }
   if (
     /^(?:\d{1,3}\.){3}\d{1,3}:\d+$/.test(serial) ||
     /^.+:\d+$/.test(serial) ||
     serial.toLowerCase().includes("adb-tls") ||
     serial.toLowerCase().endsWith(".local")
-  )
+  ) {
     return "wireless";
+  }
   return "usb";
 }
 
@@ -169,18 +172,24 @@ export async function isAdbServerListening(): Promise<boolean> {
 
 function getPlatformName(): "darwin" | "win32" | "linux" {
   const p = process.platform;
-  if (p === "darwin" || p === "win32") return p;
+  if (p === "darwin" || p === "win32") {
+    return p;
+  }
   return "linux";
 }
 
 function findWingetAdbPath(localAppData: string): string | null {
   try {
     const pkgRoot = path.join(localAppData, "Microsoft", "WinGet", "Packages");
-    if (!fs.existsSync(pkgRoot)) return null;
+    if (!fs.existsSync(pkgRoot)) {
+      return null;
+    }
     const match = fs
       .readdirSync(pkgRoot)
       .find((entry) => entry.startsWith("Google.PlatformTools_"));
-    if (!match) return null;
+    if (!match) {
+      return null;
+    }
     const adbPath = path.join(pkgRoot, match, "platform-tools", "adb.exe");
     return fs.existsSync(adbPath) ? adbPath : null;
   } catch {
@@ -203,7 +212,9 @@ async function findAdbInCommonPaths(): Promise<string | null> {
   } else if (platform === "win32") {
     const localAppData = process.env.LOCALAPPDATA ?? "";
     const wingetAdb = findWingetAdbPath(localAppData);
-    if (wingetAdb) candidates.push(wingetAdb);
+    if (wingetAdb) {
+      candidates.push(wingetAdb);
+    }
     candidates.push(
       path.join(localAppData, "Android", "Sdk", "platform-tools", "adb.exe"),
       "C:\\Android\\platform-tools\\adb.exe",
@@ -221,7 +232,9 @@ async function findAdbInCommonPaths(): Promise<string | null> {
 
   for (const candidate of candidates) {
     try {
-      if (fs.existsSync(candidate)) return candidate;
+      if (fs.existsSync(candidate)) {
+        return candidate;
+      }
     } catch {
       /* ignore */
     }
