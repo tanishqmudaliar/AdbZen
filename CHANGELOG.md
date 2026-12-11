@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-11
+
+### Changed
+
+- The overview shows the server actions available in the current state and keeps version and device counts under **Server details**.
+- The status bar, overview and shell list share one device poll. Keyboard focus stays on the selected shell button when the device list is unchanged.
+- Wireless pairing and custom shell inputs have accessible labels. All three sidebar views support visible keyboard focus and reduced motion.
+- AdbZen now requires VS Code 1.144.0 or newer.
+
+### Fixed
+
+- Shell sessions pass the selected device to ADB as a separate argument, including serials with spaces.
+- Updated build dependencies to address Dependabot alerts for cross-spawn, @azure/msal-node and minimatch.
+- Wireless QR pairing now uses cryptographically secure randomness.
+
 ## [1.1.2] - 2026-09-26
 
 ### Fixed
