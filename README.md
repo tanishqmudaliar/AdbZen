@@ -200,8 +200,8 @@ Use this as command center for day-to-day operations:
 
 Three workflow modes are available:
 
-- **QR Pair**: Fastest for supported Android 11+ wireless debugging setups.
-- **Code Pair**: Manual fallback with IP + pairing port + 6-digit code.
+- **QR pairing**: Fastest for supported Android 11+ wireless debugging setups.
+- **Pairing code**: Manual fallback with IP + pairing port + 6-digit code.
 - **Connect / Scan**: Useful when pairing succeeded but connect endpoint/port changes.
 
 ### Shell View
@@ -379,7 +379,7 @@ ADB client commands such as `adb devices`, `adb connect`, and `adb pair` can sta
 | Problem                                    | Likely Cause                                         | Fix                                                                             |
 | ------------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------- |
 | “ADB Not Installed” shown but ADB exists   | ADB not exposed in global `PATH`                     | Add `platform-tools` to `PATH`, restart VS Code, or use built-in install assist |
-| QR pairing times out                       | Phone not actively scanning OR mDNS traffic filtered | Keep pairing screen open; if blocked, use Code Pair and Connect workflow        |
+| QR pairing times out                       | Phone not actively scanning OR mDNS traffic filtered | Keep pairing screen open; if blocked, use the Pairing code and Connect tabs        |
 | Device remains “Unauthorized”              | ADB auth state cache mismatch                        | Restart ADB server from AdbZen and re-approve RSA prompt on device              |
 | Wireless connect unstable                  | Dynamic connect port/network filtering               | Use connect scan flow and verify both devices are on same subnet                |
 | Device not discoverable on corporate Wi-Fi | Client isolation/firewall policy                     | Switch network, disable isolation if possible, or use manual target approach    |

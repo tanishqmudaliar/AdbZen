@@ -472,7 +472,7 @@ export function getWirelessHtml(): string {
     font-size: 10px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    opacity: 0.35;
+    color: var(--vscode-descriptionForeground);
     margin-bottom: 6px;
   }
 
@@ -522,7 +522,7 @@ export function getWirelessHtml(): string {
     border-radius: 5px;
     background: rgba(229, 162, 32, 0.07);
     border: 1px solid rgba(229, 162, 32, 0.2);
-    color: #e5a220;
+    color: var(--vscode-editorWarning-foreground, #e5a220);
     line-height: 1.55;
   }
   .port-note strong { font-weight: 600; }
@@ -667,8 +667,8 @@ export function getWirelessHtml(): string {
     border: 1px solid transparent;
     transition: background 0.2s, border-color 0.2s;
   }
-  .cf-badge.connected    { background: rgba(78,201,78,0.09);  border-color: rgba(78,201,78,0.28);  color: #4ec94e; }
-  .cf-badge.disconnected { background: rgba(244,71,71,0.09);  border-color: rgba(244,71,71,0.3);   color: #f47878; }
+  .cf-badge.connected    { background: rgba(78,201,78,0.09);  border-color: rgba(78,201,78,0.28);  color: var(--vscode-testing-iconPassed, #4ec94e); }
+  .cf-badge.disconnected { background: rgba(244,71,71,0.09);  border-color: rgba(244,71,71,0.3);   color: var(--vscode-errorForeground, #f47878); }
   .cf-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
   .cf-dot.green { background: #4ec94e; box-shadow: 0 0 5px #4ec94e99; }
   .cf-dot.red   { background: #f44747; box-shadow: 0 0 5px #f4474799; }
@@ -708,9 +708,9 @@ export function getWirelessHtml(): string {
     line-height: 1;
   }
   .btn:disabled { opacity: 0.35; cursor: not-allowed; }
-  .btn-primary  { background: rgba(78,201,78,0.13); border-color: rgba(78,201,78,0.35); color: #4ec94e; }
+  .btn-primary  { background: rgba(78,201,78,0.13); border-color: rgba(78,201,78,0.35); color: var(--vscode-testing-iconPassed, #4ec94e); }
   .btn-primary:hover:not(:disabled)  { background: rgba(78,201,78,0.22); }
-  .btn-danger   { background: rgba(244,71,71,0.08); border-color: rgba(244,71,71,0.3); color: #f47878; }
+  .btn-danger   { background: rgba(244,71,71,0.08); border-color: rgba(244,71,71,0.3); color: var(--vscode-errorForeground, #f47878); }
   .btn-danger:hover:not(:disabled)   { background: rgba(244,71,71,0.15); }
   .btn-neutral  { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.12); color: var(--vscode-foreground); }
   .btn-neutral:hover:not(:disabled)  { background: rgba(255,255,255,0.1); }
@@ -731,9 +731,9 @@ export function getWirelessHtml(): string {
     align-items: flex-start;
     gap: 8px;
   }
-  .status-banner.ok    { background: rgba(78,201,78,0.08);  border: 1px solid rgba(78,201,78,0.25);  color: #4ec94e; }
-  .status-banner.warn  { background: rgba(229,162,32,0.08); border: 1px solid rgba(229,162,32,0.25); color: #e5a220; }
-  .status-banner.error { background: rgba(244,71,71,0.08);  border: 1px solid rgba(244,71,71,0.25);  color: #f47878; }
+  .status-banner.ok    { background: rgba(78,201,78,0.08);  border: 1px solid rgba(78,201,78,0.25);  color: var(--vscode-testing-iconPassed, #4ec94e); }
+  .status-banner.warn  { background: rgba(229,162,32,0.08); border: 1px solid rgba(229,162,32,0.25); color: var(--vscode-editorWarning-foreground, #e5a220); }
+  .status-banner.error { background: rgba(244,71,71,0.08);  border: 1px solid rgba(244,71,71,0.25);  color: var(--vscode-errorForeground, #f47878); }
 
   .spinner {
     display: inline-block;
@@ -848,7 +848,7 @@ export function getWirelessHtml(): string {
   .terminal-line { margin-bottom: 3px; }
   .terminal-line.command { color: var(--vscode-foreground); }
   .terminal-line.output  { color: rgba(255,255,255,0.8); }
-  .terminal-line.error   { color: #f47878; }
+  .terminal-line.error   { color: var(--vscode-errorForeground, #f47878); }
 
   /* ── Port scan results ── */
   .port-chips { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -859,14 +859,18 @@ export function getWirelessHtml(): string {
     font-family: var(--vscode-editor-font-family, monospace);
     background: rgba(78,201,78,0.1);
     border: 1px solid rgba(78,201,78,0.26);
-    color: #4ec94e;
+    color: var(--vscode-testing-iconPassed, #4ec94e);
     cursor: pointer;
     font-weight: 600;
     transition: background 0.12s;
   }
   .port-chip:hover { background: rgba(78,201,78,0.22); }
   .scan-msg { font-size: 11px; opacity: 0.55; display: flex; align-items: center; gap: 6px; padding: 4px 0; }
-  .scan-msg.err { color: #f47878; opacity: 1; }
+  .scan-msg.err { color: var(--vscode-errorForeground, #f47878); opacity: 1; }
+  :focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -886,9 +890,9 @@ export function getWirelessHtml(): string {
 
 <!-- Tab bar -->
 <div class="tabs">
-  <button class="tab-btn active" data-tab="qr">⬛ QR Pair</button>
-  <button class="tab-btn"        data-tab="code">🔢 Code Pair</button>
-  <button class="tab-btn"        data-tab="connect">⚡ Connect</button>
+  <button class="tab-btn active" data-tab="qr">QR pairing</button>
+  <button class="tab-btn"        data-tab="code">Pairing code</button>
+  <button class="tab-btn"        data-tab="connect">Connect</button>
 </div>
 
 <!-- ══════════ QR PAIR TAB ══════════ -->
@@ -941,15 +945,15 @@ export function getWirelessHtml(): string {
 
   <div class="card">
     <div class="field-group">
-      <label class="field-label">IP Address</label>
+      <label class="field-label" for="pairIp">IP address</label>
       <input class="input" id="pairIp" type="text" placeholder="192.168.x.x" autocomplete="off" />
     </div>
     <div class="field-group">
-      <label class="field-label">Pairing Port <span class="sub-note">(from the "Pair device" sub-screen)</span></label>
+      <label class="field-label" for="pairPort">Pairing port <span class="sub-note">(from the "Pair device" sub-screen)</span></label>
       <input class="input" id="pairPort" type="number" placeholder="e.g. 37291" />
     </div>
     <div class="field-group">
-      <label class="field-label">6-digit Pairing Code</label>
+      <label class="field-label" for="pairCode">6-digit pairing code</label>
       <input class="input code-input" id="pairCode" type="text" placeholder="000000" maxlength="6" inputmode="numeric" autocomplete="one-time-code" />
     </div>
     <div class="actions">
@@ -967,7 +971,7 @@ export function getWirelessHtml(): string {
   <div class="steps-card">
     <div class="section-label">How to connect</div>
     <ol class="steps">
-      <li><span class="step-num">1</span><span>Pair your device first using the <strong>QR</strong> or <strong>Code Pair</strong> tab (once per device, survives reboots)</span></li>
+      <li><span class="step-num">1</span><span>Pair your device first using the <strong>QR pairing</strong> or <strong>Pairing code</strong> tab (once per device, survives reboots)</span></li>
       <li><span class="step-num">2</span><span>Open <strong>Wireless Debugging</strong> on your phone</span></li>
       <li><span class="step-num">3</span><span>Use the <strong>IP address and port</strong> shown on the <em>main</em> Wireless Debugging screen</span></li>
       <li><span class="step-num">4</span><span>Tap <strong>Connect</strong> — the debug port changes every session</span></li>
@@ -983,9 +987,9 @@ export function getWirelessHtml(): string {
       <div>
         <div style="font-size:10px;opacity:0.45;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">Target Device</div>
         <div class="cf-target">
-          <input class="cf-target-input" id="connectIp" type="text" placeholder="192.168.x.x or mDNS serial" autocomplete="off" spellcheck="false" />
+          <input class="cf-target-input" aria-label="Device address" id="connectIp" type="text" placeholder="192.168.x.x or mDNS serial" autocomplete="off" spellcheck="false" />
           <span class="cf-sep">:</span>
-          <input class="cf-port-input" id="connectPort" type="number" placeholder="port" />
+          <input class="cf-port-input" aria-label="Debug port" id="connectPort" type="number" placeholder="port" />
         </div>
       </div>
 
@@ -1000,7 +1004,7 @@ export function getWirelessHtml(): string {
       </div>
 
       <div class="cf-primary-row">
-        <button class="btn btn-primary" id="btnConnect">⚡ Connect</button>
+        <button class="btn btn-primary" id="btnConnect">Connect</button>
         <button class="btn btn-neutral" id="btnCopyCmd" title="Copy adb connect … to clipboard">📋 Copy</button>
       </div>
 
